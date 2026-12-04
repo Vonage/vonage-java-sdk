@@ -2,6 +2,10 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+# [9.15.2]
+- Add `subscriptionMode` to `ConnectRequest` to allow Audio Connector to use the
+publish-only mode.
+
 # [9.15.1]
 - Fixed `DynamicEndpoint` keeping per-request state (`cachedRequestBodyString`, `cachedRequestBody`) in instance fields shared by all callers of a client. Concurrent requests could be sent with another request's body, or have a response written into another caller's request object. Request state is now passed explicitly to response parsing. Added `AbstractMethod.parseResponse(HttpResponse, REQ)`, which by default delegates to the existing `parseResponse(HttpResponse)`, so subclasses are unaffected
 

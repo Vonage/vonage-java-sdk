@@ -32,6 +32,7 @@ public final class Websocket extends JsonableBaseObject {
     private Collection<String> streams;
     private Map<String, String> headers;
     private AudioRate audioRate;
+    private SubscriptionMode subscriptionMode;
     private Boolean bidirectional;
 
     Websocket() {}
@@ -49,6 +50,7 @@ public final class Websocket extends JsonableBaseObject {
         }
         headers = builder.headers;
         audioRate = builder.audioRate;
+        subscriptionMode = builder.subscriptionMode;
         bidirectional = builder.bidirectional;
     }
 
@@ -60,6 +62,16 @@ public final class Websocket extends JsonableBaseObject {
     @JsonProperty("uri")
     public URI getUri() {
         return uri;
+    }
+
+    /**
+     * Which streams the websocket subscribes to.
+     *
+     * @return The subscription mode, or {@code null} if not specified.
+     */
+    @JsonProperty("subscriptionMode")
+    public SubscriptionMode getSubscriptionMode() {
+        return subscriptionMode;
     }
 
     /**
