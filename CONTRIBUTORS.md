@@ -39,3 +39,4 @@ documentation, or tests are eligible to be added to this list.
 - Sina Madani ([@SMadani](https://github.com/SMadani))
 - Chris Tankersley ([#dragonmantank](https://github.com/dragonmantank))
 - Vincent Jaouën ([@vincent-docto](https://github.com/vincent-docto))
+- Toni Padilla ([@toni-pad](https://github.com/toni-pad))
