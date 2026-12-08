@@ -1,0 +1,24 @@
+CHANGELOG.md
+  h_b0b759f4c5cf9e 5-12
+src/main/java/com/vonage/client/messages/InboundMessage.java
+  h_b0b759f4c5cf9e 24,48-57,316,337,347,488-489,498-502
+src/main/java/com/vonage/client/messages/rcs/RcsInboundMessage.java
+  h_b0b759f4c5cf9e 1-115
+src/main/java/com/vonage/client/messages/rcs/RcsLocation.java
+  h_b0b759f4c5cf9e 1-53
+src/main/java/com/vonage/client/messages/rcs/RcsReply.java
+  h_b0b759f4c5cf9e 1-52
+src/test/java/com/vonage/client/messages/InboundMessageTest.java
+  h_b0b759f4c5cf9e 22-24,234-356
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1dfc69f1b58ef6a5a093a24ee46d50a5c6413ec0",
+  "prompts": {},
+  "humans": {
+    "h_b0b759f4c5cf9e": {
+      "author": "Chris Tankersley <chris@ctankersley.com>"
+    }
+  }
+}
