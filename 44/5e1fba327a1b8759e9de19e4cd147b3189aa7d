@@ -1,0 +1,18 @@
+CHANGELOG.md
+  h_b0b759f4c5cf9e 5-7
+src/main/java/com/vonage/client/messages/InboundMessage.java
+  h_b0b759f4c5cf9e 305,326-328,330,338-343,345
+src/test/java/com/vonage/client/messages/InboundMessageTest.java
+  h_b0b759f4c5cf9e 233-291
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "445e1fba327a1b8759e9de19e4cd147b3189aa7d",
+  "prompts": {},
+  "humans": {
+    "h_b0b759f4c5cf9e": {
+      "author": "Chris Tankersley <chris@ctankersley.com>"
+    }
+  }
+}
