@@ -21,6 +21,7 @@ import com.vonage.client.JsonableBaseObject;
 import com.vonage.client.common.UrlContainer;
 import com.vonage.client.common.MessageType;
 import com.vonage.client.messages.mms.Content;
+import com.vonage.client.messages.rcs.RcsInboundMessage;
 import com.vonage.client.messages.sms.SmsInboundMetadata;
 import com.vonage.client.messages.whatsapp.*;
 import java.net.URI;
@@ -44,6 +45,16 @@ public class InboundMessage extends JsonableBaseObject {
 		@JsonProperty("url") protected URI url;
 		@JsonProperty("name") protected String name;
 		@JsonProperty("caption") protected String caption;
+
+		/**
+		 * The file name of the media, if available.
+		 *
+		 * @return The file name, or {@code null} if absent.
+		 * @since 9.16.0
+		 */
+		public String getName() {
+			return name;
+		}
 	}
 
 	protected static class Whatsapp extends JsonableBaseObject {
@@ -302,6 +313,7 @@ public class InboundMessage extends JsonableBaseObject {
 
 	/**
 	 * If {@linkplain #getMessageType()} is {@linkplain MessageType#BUTTON}, returns the button.
+	 * This applies when {@linkplain #getChannel()} is {@linkplain Channel#WHATSAPP} or {@linkplain Channel#RCS}.
 	 *
 	 * @return The button details, or {@code null} if not applicable.
 	 * @since 8.11.0
@@ -322,7 +334,7 @@ public class InboundMessage extends JsonableBaseObject {
 
 	/**
 	 * If {@linkplain #getMessageType()} is {@linkplain MessageType#LOCATION} and {@linkplain #getChannel()} is
-	 * {@linkplain Channel#WHATSAPP}, returns the location.
+	 * {@linkplain Channel#WHATSAPP}, returns the location. For RCS, use {@linkplain RcsInboundMessage#getLocation()}.
 	 *
 	 * @return The deserialized WhatsApp location, or {@code null} if not applicable.
 	 */
@@ -332,7 +344,7 @@ public class InboundMessage extends JsonableBaseObject {
 
 	/**
 	 * If {@linkplain #getMessageType()} is {@linkplain MessageType#REPLY} and {@linkplain #getChannel()} is
-	 * {@linkplain Channel#WHATSAPP}, returns the reply.
+	 * {@linkplain Channel#WHATSAPP}, returns the reply. For RCS, use {@linkplain RcsInboundMessage#getReply()}.
 	 *
 	 * @return The deserialized WhatsApp reply, or {@code null} if not applicable.
 	 */
@@ -473,6 +485,8 @@ public class InboundMessage extends JsonableBaseObject {
 	/**
 	 * Constructs an instance of this class from a JSON payload. Known fields will be mapped, whilst
 	 * unknown fields can be manually obtained through the {@linkplain #getUnmappedProperties()} method.
+	 * <p>
+	 * Since 9.16.0, if the {@code channel} is {@code rcs}, the returned object is an {@linkplain RcsInboundMessage}.
 	 *
 	 * @param json The webhook response JSON string.
 	 *
@@ -481,6 +495,10 @@ public class InboundMessage extends JsonableBaseObject {
 	 */
 	@JsonCreator
 	public static InboundMessage fromJson(String json) {
-		return Jsonable.fromJson(json);
+		InboundMessage parsed = Jsonable.fromJson(json, InboundMessage.class);
+		if (parsed.channel == Channel.RCS) {
+			return Jsonable.fromJson(json, RcsInboundMessage.class);
+		}
+		return parsed;
 	}
 }
