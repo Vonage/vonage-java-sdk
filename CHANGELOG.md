@@ -2,6 +2,14 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+# [9.16.0]
+- Messages: `InboundMessage.fromJson(String)` now returns an `RcsInboundMessage` (a subclass of `InboundMessage`) when the `channel` is `rcs`. Existing code is unaffected, because the declared return type and all existing getters are unchanged ([#642](https://github.com/Vonage/vonage-java-sdk/issues/642))
+- Messages: Added `RcsInboundMessage.getReply()` returning the new `RcsReply`, for inbound RCS suggested reply taps
+- Messages: Added `RcsInboundMessage.getLocation()` returning the new `RcsLocation`, for inbound RCS shared locations
+- Messages: Added `getImageName()`, `getAudioName()` and `getVideoName()` to `RcsInboundMessage`
+- Messages: Deprecated `getWhatsappReply()` and `getWhatsappLocation()` on `RcsInboundMessage` in favour of `getReply()` and `getLocation()`. They continue to work on RCS messages for the rest of 9.x
+- Messages: Clarified that `InboundMessage.getButton()` applies to both WhatsApp and RCS
+
 # [9.15.1]
 - Fixed `DynamicEndpoint` keeping per-request state (`cachedRequestBodyString`, `cachedRequestBody`) in instance fields shared by all callers of a client. Concurrent requests could be sent with another request's body, or have a response written into another caller's request object. Request state is now passed explicitly to response parsing. Added `AbstractMethod.parseResponse(HttpResponse, REQ)`, which by default delegates to the existing `parseResponse(HttpResponse)`, so subclasses are unaffected
 

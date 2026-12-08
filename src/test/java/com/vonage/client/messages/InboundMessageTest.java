@@ -19,6 +19,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import static com.vonage.client.TestUtils.testJsonableBaseObject;
 import com.vonage.client.VonageResponseParseException;
 import com.vonage.client.common.MessageType;
+import com.vonage.client.messages.rcs.RcsInboundMessage;
+import com.vonage.client.messages.rcs.RcsLocation;
+import com.vonage.client.messages.rcs.RcsReply;
 import com.vonage.client.messages.sms.SmsInboundMetadata;
 import com.vonage.client.messages.whatsapp.Order;
 import com.vonage.client.messages.whatsapp.*;
@@ -228,6 +231,129 @@ public class InboundMessageTest {
 		assertEquals(MessageType.VCARD, im.getMessageType());
 		assertEquals(URI.create(url), im.getVcardUrl());
 		assertEquals(name, im.getVcardName());
+		assertInstanceOf(RcsInboundMessage.class, im);
+	}
+
+	private RcsInboundMessage parseRcs(MessageType messageType, String body) {
+		InboundMessage im = InboundMessage.fromJson(
+				getCommonPartialJsonStub(Channel.RCS, messageType) + ",\n  " + body + "\n}"
+		);
+		testJsonableBaseObject(im);
+		assertEqualsCommon(im);
+		assertEquals(Channel.RCS, im.getChannel());
+		assertEquals(messageType, im.getMessageType());
+		assertNull(im.getUnmappedProperties());
+		return assertInstanceOf(RcsInboundMessage.class, im);
+	}
+
+	@Test
+	@SuppressWarnings("deprecation")
+	public void testRcsReply() {
+		String id = "PostbackData", title = "Accept the quest";
+		RcsInboundMessage im = parseRcs(MessageType.REPLY,
+				"\"context_status\": \"none\", \"reply\": {\"id\":\"" + id + "\",\"title\":\"" + title + "\"}"
+		);
+		RcsReply reply = im.getReply();
+		testJsonableBaseObject(reply);
+		assertEquals(id, reply.getId());
+		assertEquals(title, reply.getTitle());
+		assertNull(im.getLocation());
+
+		Reply waReply = im.getWhatsappReply();
+		assertNotNull(waReply);
+		assertEquals(id, waReply.getId());
+		assertEquals(title, waReply.getTitle());
+		assertNull(waReply.getDescription());
+		assertEquals(waReply, ((InboundMessage) im).getWhatsappReply());
+		assertEquals(ContextStatus.NONE, im.getWhatsappContextStatus());
+	}
+
+	@Test
+	@SuppressWarnings("deprecation")
+	public void testRcsLocation() {
+		double lat = 40.34772, lon = -74.18847;
+		RcsInboundMessage im = parseRcs(MessageType.LOCATION,
+				"\"location\": {\"lat\":" + lat + ",\"long\":" + lon + "}"
+		);
+		RcsLocation location = im.getLocation();
+		testJsonableBaseObject(location);
+		assertEquals(lat, location.getLatitude());
+		assertEquals(lon, location.getLongitude());
+		assertNull(im.getReply());
+
+		Location waLocation = im.getWhatsappLocation();
+		assertNotNull(waLocation);
+		assertEquals(lat, waLocation.getLatitude());
+		assertEquals(lon, waLocation.getLongitude());
+		assertNull(waLocation.getName());
+		assertNull(waLocation.getAddress());
+	}
+
+	@Test
+	public void testRcsLocationAtOrigin() {
+		RcsLocation location = parseRcs(MessageType.LOCATION, "\"location\": {\"lat\":0,\"long\":0}").getLocation();
+		assertEquals(0.0, location.getLatitude());
+		assertEquals(0.0, location.getLongitude());
+	}
+
+	@Test
+	public void testRcsButton() {
+		String payload = "button_1", buttonText = "Agree";
+		Button button = parseRcs(MessageType.BUTTON,
+				"\"button\": {\"payload\":\"" + payload + "\",\"text\":\"" + buttonText + "\"}"
+		).getButton();
+		assertNotNull(button);
+		assertEquals(payload, button.getPayload());
+		assertEquals(buttonText, button.getText());
+	}
+
+	@Test
+	public void testRcsMediaNames() {
+		String url = "https://example.com/media";
+		RcsInboundMessage image = parseRcs(MessageType.IMAGE,
+				"\"image\": {\"url\":\"" + url + "\",\"name\":\"image.jpg\"}"
+		);
+		assertEquals(URI.create(url), image.getImageUrl());
+		assertEquals("image.jpg", image.getImageName());
+		assertNull(image.getAudioName());
+		assertNull(image.getVideoName());
+
+		RcsInboundMessage audio = parseRcs(MessageType.AUDIO,
+				"\"audio\": {\"url\":\"" + url + "\",\"name\":\"audio.mp3\"}"
+		);
+		assertEquals(URI.create(url), audio.getAudioUrl());
+		assertEquals("audio.mp3", audio.getAudioName());
+		assertNull(audio.getImageName());
+
+		RcsInboundMessage video = parseRcs(MessageType.VIDEO,
+				"\"video\": {\"url\":\"" + url + "\",\"name\":\"video.mp4\"}"
+		);
+		assertEquals(URI.create(url), video.getVideoUrl());
+		assertEquals("video.mp4", video.getVideoName());
+
+		assertNull(parseRcs(MessageType.IMAGE, "\"image\": {\"url\":\"" + url + "\"}").getImageName());
+	}
+
+	@Test
+	public void testRcsTextHasNoChannelSpecificData() {
+		RcsInboundMessage im = parseRcs(MessageType.TEXT, "\"text\": \"" + text + "\"");
+		assertEquals(text, im.getText());
+		assertNull(im.getReply());
+		assertNull(im.getLocation());
+		assertNull(im.getImageName());
+		assertNull(im.getAudioName());
+		assertNull(im.getVideoName());
+		assertFalse(im.toJson().contains("imageName"));
+	}
+
+	@Test
+	public void testNonRcsChannelsReturnBaseClass() {
+		String json = getCommonPartialJsonStub(Channel.WHATSAPP, MessageType.REPLY) +
+				",\n  \"reply\": {\"id\":\"row1\",\"title\":\"Row 1\",\"description\":\"First\"}\n}";
+		InboundMessage im = InboundMessage.fromJson(json);
+		assertEquals(InboundMessage.class, im.getClass());
+		assertEquals("First", im.getWhatsappReply().getDescription());
+		assertEquals(InboundMessage.class, InboundMessage.fromJson("{}").getClass());
 	}
 
 	@Test
