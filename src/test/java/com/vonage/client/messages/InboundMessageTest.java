@@ -231,6 +231,65 @@ public class InboundMessageTest {
 	}
 
 	@Test
+	public void testRcsReply() {
+		String id = "PostbackData", title = "Accept the quest";
+		String fullJson = getCommonPartialJsonStub(Channel.RCS, MessageType.REPLY) +
+				",\n  \"context_status\": \"none\"" +
+				",\n  \"reply\": {\"id\":\"" + id + "\",\"title\":\"" + title + "\"}\n}";
+
+		InboundMessage im = InboundMessage.fromJson(fullJson);
+		testJsonableBaseObject(im);
+		assertEqualsCommon(im);
+		assertEquals(Channel.RCS, im.getChannel());
+		assertEquals(MessageType.REPLY, im.getMessageType());
+		assertEquals(ContextStatus.NONE, im.getWhatsappContextStatus());
+		Reply reply = im.getWhatsappReply();
+		assertNotNull(reply);
+		assertEquals(id, reply.getId());
+		assertEquals(title, reply.getTitle());
+		assertNull(reply.getDescription());
+		assertNull(im.getUnmappedProperties());
+	}
+
+	@Test
+	public void testRcsLocation() {
+		double lat = 40.34772, lon = -74.18847;
+		String fullJson = getCommonPartialJsonStub(Channel.RCS, MessageType.LOCATION) +
+				",\n  \"location\": {\"lat\":" + lat + ",\"long\":" + lon + "}\n}";
+
+		InboundMessage im = InboundMessage.fromJson(fullJson);
+		testJsonableBaseObject(im);
+		assertEqualsCommon(im);
+		assertEquals(Channel.RCS, im.getChannel());
+		assertEquals(MessageType.LOCATION, im.getMessageType());
+		Location location = im.getWhatsappLocation();
+		assertNotNull(location);
+		assertEquals(lat, location.getLatitude());
+		assertEquals(lon, location.getLongitude());
+		assertNull(location.getName());
+		assertNull(location.getAddress());
+		assertNull(im.getUnmappedProperties());
+	}
+
+	@Test
+	public void testRcsButton() {
+		String payload = "button_1", buttonText = "Agree";
+		String fullJson = getCommonPartialJsonStub(Channel.RCS, MessageType.BUTTON) +
+				",\n  \"button\": {\"payload\":\"" + payload + "\",\"text\":\"" + buttonText + "\"}\n}";
+
+		InboundMessage im = InboundMessage.fromJson(fullJson);
+		testJsonableBaseObject(im);
+		assertEqualsCommon(im);
+		assertEquals(Channel.RCS, im.getChannel());
+		assertEquals(MessageType.BUTTON, im.getMessageType());
+		Button button = im.getButton();
+		assertNotNull(button);
+		assertEquals(payload, button.getPayload());
+		assertEquals(buttonText, button.getText());
+		assertNull(im.getUnmappedProperties());
+	}
+
+	@Test
 	public void testVcardOnly() {
 		String name = "contact.vcf", url = "https://example.com/contact.vcf",
 				json = "{\"vcard\": {\"url\":\""+url+"\"}}";

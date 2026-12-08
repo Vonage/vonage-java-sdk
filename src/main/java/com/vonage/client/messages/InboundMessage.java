@@ -302,6 +302,7 @@ public class InboundMessage extends JsonableBaseObject {
 
 	/**
 	 * If {@linkplain #getMessageType()} is {@linkplain MessageType#BUTTON}, returns the button.
+	 * This applies when {@linkplain #getChannel()} is {@linkplain Channel#WHATSAPP} or {@linkplain Channel#RCS}.
 	 *
 	 * @return The button details, or {@code null} if not applicable.
 	 * @since 8.11.0
@@ -322,9 +323,11 @@ public class InboundMessage extends JsonableBaseObject {
 
 	/**
 	 * If {@linkplain #getMessageType()} is {@linkplain MessageType#LOCATION} and {@linkplain #getChannel()} is
-	 * {@linkplain Channel#WHATSAPP}, returns the location.
+	 * {@linkplain Channel#WHATSAPP} or {@linkplain Channel#RCS}, returns the location.
+	 * <p>
+	 * For RCS, only {@linkplain Location#getLatitude()} and {@linkplain Location#getLongitude()} are populated.
 	 *
-	 * @return The deserialized WhatsApp location, or {@code null} if not applicable.
+	 * @return The deserialized location, or {@code null} if not applicable.
 	 */
 	public Location getWhatsappLocation() {
 		return whatsappLocation;
@@ -332,9 +335,14 @@ public class InboundMessage extends JsonableBaseObject {
 
 	/**
 	 * If {@linkplain #getMessageType()} is {@linkplain MessageType#REPLY} and {@linkplain #getChannel()} is
-	 * {@linkplain Channel#WHATSAPP}, returns the reply.
+	 * {@linkplain Channel#WHATSAPP} or {@linkplain Channel#RCS}, returns the reply.
+	 * <p>
+	 * For RCS, this is sent when the user taps a
+	 * {@linkplain com.vonage.client.messages.rcs.RcsSuggestedReply}. {@linkplain Reply#getId()} returns the
+	 * suggested reply's postback data and {@linkplain Reply#getTitle()} returns its text.
+	 * {@linkplain Reply#getDescription()} is always {@code null} for RCS.
 	 *
-	 * @return The deserialized WhatsApp reply, or {@code null} if not applicable.
+	 * @return The deserialized reply, or {@code null} if not applicable.
 	 */
 	public Reply getWhatsappReply() {
 		return whatsappReply;
