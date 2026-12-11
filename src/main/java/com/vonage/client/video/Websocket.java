@@ -65,7 +65,11 @@ public final class Websocket extends JsonableBaseObject {
     }
 
     /**
-     * Which streams the websocket subscribes to.
+     * Controls which streams the websocket subscribes to. {@code selected} subscribes to the streams in the
+     * request, {@code all} subscribes to every stream and ignores the streams collection, and {@code none}
+     * subscribes to no streams. With {@code selected}, a missing or empty streams collection behaves like
+     * {@code none}; {@code none} requires a bidirectional connection. If omitted, the API uses the legacy
+     * streams behavior.
      *
      * @return The subscription mode, or {@code null} if not specified.
      */
