@@ -32,6 +32,7 @@ public final class Websocket extends JsonableBaseObject {
     private Collection<String> streams;
     private Map<String, String> headers;
     private AudioRate audioRate;
+    private SubscriptionMode subscriptionMode;
     private Boolean bidirectional;
 
     Websocket() {}
@@ -49,6 +50,7 @@ public final class Websocket extends JsonableBaseObject {
         }
         headers = builder.headers;
         audioRate = builder.audioRate;
+        subscriptionMode = builder.subscriptionMode;
         bidirectional = builder.bidirectional;
     }
 
@@ -60,6 +62,20 @@ public final class Websocket extends JsonableBaseObject {
     @JsonProperty("uri")
     public URI getUri() {
         return uri;
+    }
+
+    /**
+     * Controls which streams the websocket subscribes to. {@code selected} subscribes to the streams in the
+     * request, {@code all} subscribes to every stream and ignores the streams collection, and {@code none}
+     * subscribes to no streams. With {@code selected}, a missing or empty streams collection behaves like
+     * {@code none}; {@code none} requires a bidirectional connection. If omitted, the API uses the legacy
+     * streams behavior.
+     *
+     * @return The subscription mode, or {@code null} if not specified.
+     */
+    @JsonProperty("subscriptionMode")
+    public SubscriptionMode getSubscriptionMode() {
+        return subscriptionMode;
     }
 
     /**

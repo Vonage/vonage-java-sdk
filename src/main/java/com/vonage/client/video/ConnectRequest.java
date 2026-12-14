@@ -62,6 +62,7 @@ public final class ConnectRequest extends AbstractSessionTokenRequest {
         Collection<String> streams;
         Map<String, String> headers;
         Websocket.AudioRate audioRate;
+        SubscriptionMode subscriptionMode;
         Boolean bidirectional;
         /**
          * (OPTIONAL)
@@ -168,6 +169,22 @@ public final class ConnectRequest extends AbstractSessionTokenRequest {
          */
         public Builder audioRate(Websocket.AudioRate audioRate) {
             this.audioRate = audioRate;
+            return this;
+        }
+
+        /**
+         * (OPTIONAL)
+         * Controls which streams the websocket subscribes to. {@code selected} subscribes to the streams in the
+         * request, {@code all} subscribes to every stream and ignores the streams collection, and {@code none}
+         * subscribes to no streams. With {@code selected}, a missing or empty streams collection behaves like
+         * {@code none}; {@code none} requires a bidirectional connection. If omitted, the API uses the legacy
+         * streams behavior.
+         *
+         * @param subscriptionMode The subscription mode.
+         * @return This builder.
+         */
+        public Builder subscriptionMode(SubscriptionMode subscriptionMode) {
+            this.subscriptionMode = subscriptionMode;
             return this;
         }
 

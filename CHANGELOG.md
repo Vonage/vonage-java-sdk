@@ -2,6 +2,10 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+# [9.16.1]
+- Add `subscriptionMode` to `ConnectRequest` to allow Audio Connector to use the
+publish-only mode.
+
 # [9.16.0]
 - Messages: `InboundMessage.fromJson(String)` now returns an `RcsInboundMessage` (a subclass of `InboundMessage`) when the `channel` is `rcs`. Existing code is unaffected, because the declared return type and all existing getters are unchanged ([#642](https://github.com/Vonage/vonage-java-sdk/issues/642))
 - Messages: Added `RcsInboundMessage.getReply()` returning the new `RcsReply`, for inbound RCS suggested reply taps

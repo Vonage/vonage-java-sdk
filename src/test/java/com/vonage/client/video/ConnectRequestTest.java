@@ -34,11 +34,13 @@ public class ConnectRequestTest {
 				.streams(Collections.singleton(VideoClientTest.randomId))
 				.audioRate(AudioRate.L16_16K)
 				.headers(Map.of("k1", "v1"))
+				.subscriptionMode(SubscriptionMode.SELECTED)
 				.bidirectional(true)
 				.build();
 
 		String expectedJson = "{\"sessionId\":\""+sessionId+"\",\"token\":\""+token+"\",\"websocket\":{\"uri\":\"" +
-				uri+"\",\"streams\":[\""+randomId+"\"],\"headers\":{\"k1\":\"v1\"},\"audioRate\":16000,\"bidirectional\":true}}";
+				uri+"\",\"streams\":[\""+randomId+"\"],\"headers\":{\"k1\":\"v1\"},\"audioRate\":16000,"+
+				"\"subscriptionMode\":\"selected\",\"bidirectional\":true}}";
 
 		assertEquals(expectedJson, request.toJson());
 		testJsonableBaseObject(request);
@@ -96,6 +98,22 @@ public class ConnectRequestTest {
 		assertThrows(NullPointerException.class,
 				() -> ConnectRequest.builder().sessionId(sessionId).uri(uri).build()
 		);
+	}
+
+	@Test
+	public void testSerializeSubscriptionModes() {
+		for (SubscriptionMode mode : SubscriptionMode.values()) {
+			ConnectRequest request = ConnectRequest.builder()
+					.token(token).uri(uri).sessionId(sessionId)
+					.subscriptionMode(mode).build();
+
+			String expectedJson = "{\"sessionId\":\""+sessionId+"\",\"token\":\""+token+
+					"\",\"websocket\":{\"uri\":\""+uri+"\",\"subscriptionMode\":\""+
+					mode+"\"}}";
+
+			assertEquals(mode, request.getWebsocket().getSubscriptionMode());
+			assertEquals(expectedJson, request.toJson());
+		}
 	}
 
 	@Test
